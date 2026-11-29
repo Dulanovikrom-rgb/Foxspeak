@@ -21,7 +21,7 @@ nav button.on{color:#2a1200;background:var(--or)}
 .hero{padding:16px;perspective:700px;text-align:center}
 .tilt{transition:transform .15s;transform-style:preserve-3d}
 .fox{width:120px;animation:br 3.4s ease-in-out infinite}
-@keyframes br{50%{transform:scale(1.04)}}
+@keyframes br{50%{transform:scale(1.015)}}
 .eye{animation:bl 4s infinite;transform-origin:center;transform-box:fill-box}
 @keyframes bl{94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -59,8 +59,8 @@ select{font:700 15px 'Plus Jakarta Sans';padding:10px;border-radius:14px;backgro
 details summary{cursor:pointer;list-style:none}details summary::-webkit-details-marker{display:none}details summary::after{content:' ›';color:var(--or)}details[open] summary::after{content:' ⌄'}
 #flag{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .45s}#flag:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(29,18,48,.2),#1d1230 92%)}#app{position:relative;z-index:1}
 .hero-fox{width:100%;max-width:290px;margin:0 auto;position:relative;transition:filter .3s}
-.hero-fox img{width:100%;display:block;-webkit-mask-image:radial-gradient(ellipse 64% 68% at 50% 46%,#000 50%,transparent 100%);mask-image:radial-gradient(ellipse 64% 68% at 50% 46%,#000 50%,transparent 100%);animation:float 4.2s ease-in-out infinite;pointer-events:none}
-@keyframes float{0%,100%{transform:translateY(0) rotate(-1deg) scale(1)}50%{transform:translateY(-7px) rotate(1deg) scale(1.025)}}
+.hero-fox img{width:100%;display:block;-webkit-mask-image:radial-gradient(ellipse 64% 68% at 50% 46%,#000 50%,transparent 100%);mask-image:radial-gradient(ellipse 64% 68% at 50% 46%,#000 50%,transparent 100%);animation:float 7s ease-in-out infinite;pointer-events:none}
+@keyframes float{0%,100%{transform:scale(1)}50%{transform:scale(1.015)}}
 .hero-fox.talk{animation:glow .9s ease-in-out infinite}
 @keyframes glow{0%,100%{filter:drop-shadow(0 0 8px #ff7a29aa) drop-shadow(0 0 18px #8a4dff66)}50%{filter:drop-shadow(0 0 22px #ff7a29) drop-shadow(0 0 44px #8a4dffcc)}}
 .hero-fox.hop{animation:hop .55s cubic-bezier(.34,1.56,.64,1),glow .9s ease-in-out 2}
