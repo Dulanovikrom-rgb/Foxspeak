@@ -70,7 +70,7 @@ const FoxAns=(()=>{
   try{rc=ty?new MediaRecorder(s,{mimeType:ty}):new MediaRecorder(s)}catch(e){cls();$('#ab').disabled=false;drop(t('anomic'));return}
   ch=[];rc.ondataavailable=e=>{e.data&&e.data.size&&ch.push(e.data)};rc.onstop=done;rc.start();st=1;
   clearInterval(tmr);$('#tb').style.width='100%';tmr=setInterval(()=>{S.secs+=.1},100);
-  const a=$('#ab');a.disabled=false;a.classList.add('rec');a.textContent=t('abs');sfx(SND.on);tt=setTimeout(stop,20000)}
+  const a=$('#ab');a.disabled=false;a.classList.add('rec');a.textContent=t('abs');const ins=$('#fr .ins');if(ins)ins.textContent=t('ainr');sfx(SND.on);tt=setTimeout(stop,20000)}
  function stop(){clearTimeout(tt);try{rc&&rc.state==='recording'&&rc.stop()}catch(e){}}
  function done(){const ty=(rc&&rc.mimeType)||'audio/webm';if(stm){stm.getTracks().forEach(x=>x.stop());stm=null}
   if(!ch.length){cls();render();drop(t('anomic'));return}
@@ -79,7 +79,7 @@ const FoxAns=(()=>{
   $('#fr').innerHTML=`<h1 style="font-size:26px">${tr(cur)}</h1><button class="btn g" id="al" type="button">${t('alis')}</button><button class="btn g" id="ar" type="button">${t('aref')}</button><div class="row" style="gap:10px"><button class="btn g" id="an" type="button" style="flex:1">${t('aretry')}</button><button class="btn" id="ay" type="button" style="flex:1">${t('aok')}</button></div>`;
   $('#al').onclick=e=>{e.stopPropagation();try{au&&au.pause();au=new Audio(url);au.play().catch(()=>{})}catch(x){}};
   $('#ar').onclick=e=>{e.stopPropagation();$('#ar').textContent='🔊 '+P[cur][0];say(P[cur][0])};
-  $('#an').onclick=e=>{e.stopPropagation();if(!sm){sm=1;fres='err';FoxSR.bad(cur);run=0;S.tele.push({t:Date.now(),i:cur,type:'self'});S.tele=S.tele.slice(-200);save()}sfx(SND.no);cls();say(P[cur][0]);render()};
+  $('#an').onclick=e=>{e.stopPropagation();if(!sm){sm=1;fres='err';hist(0);FoxSR.bad(cur);run=0;S.tele.push({t:Date.now(),i:cur,type:'self'});S.tele=S.tele.slice(-200);save()}sfx(SND.no);cls();say(P[cur][0]);render()};
   $('#ay').onclick=e=>{e.stopPropagation();if(busy)return;sfx(SND.ok);cls();win()}}
  function setMode(m){if(M()===m)return;S.amode=m;save();seg();if(!busy&&cur>=0){cls();$('#cd').classList.remove('f');render()}}
  return{render,seg,reset(){cls();sm=0},init(){$('#amw').onclick=()=>setMode('w');$('#amm').onclick=()=>setMode('m');seg()}}})();
