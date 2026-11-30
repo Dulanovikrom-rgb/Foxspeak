@@ -32,7 +32,7 @@ function avFb(i){const d=document.createElement('div');d.style.width=i.style.wid
 function foxHop(){const f=$('#fx');if(!f)return;f.classList.remove('hop');void f.offsetWidth;f.classList.add('hop','talk');setTimeout(()=>f.classList.remove('talk'),1500)}
 /* ---------- состояние + IndexedDB ---------- */
 const DB={db:null,open(){return new Promise(r=>{try{const q=indexedDB.open('foxspeak',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>{this.db=q.result;r()};q.onerror=()=>r()}catch(e){r()}})},get(k){return new Promise(r=>{try{const q=this.db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r()}catch(e){r()}})},set(k,v){try{this.db.transaction('kv','readwrite').objectStore('kv').put(v,k)}catch(e){}}};
-let S={lang:'ru',acc:'en-US',rate:1,pitch:1,vol:1,learned:{},cyc:{},today:0,day:'',days:{},words:0,secs:0,deadline:0,seen:0,lofi:false,amode:'w',sr:{},timer:12,diff:'auto',tele:[],hist:[]};
+let S={lang:'ru',acc:'en-US',rate:1,pitch:1,vol:1,learned:{},cyc:{},today:0,day:'',days:{},words:0,secs:0,seen:0,lofi:false,amode:'w',sr:{},timer:12,diff:'auto',tele:[],hist:[]};
 const save=()=>DB.set('S',S);
 const L=()=>S.lang;
 const tr=i=>PHRASES[i][L()]||P[i][1]; /* перевод фразы на язык интерфейса; нет перевода → русский (честная пометка — Ф3.2) */
@@ -61,13 +61,12 @@ function dueWords(){const n=Date.now(),ids=new Set(Object.keys(S.sr||{}).filter(
 function home(){
  const pk=podIdx(),w=wph(),fl=(.38+.62*Math.min(w/3000,1)).toFixed(3),g=Math.min(S.today/GOAL,1)*214;
  const left=P.length-Object.keys(S.learned).length,rw=dueWords();
- const dl=S.deadline>Date.now()?Math.ceil((S.deadline-Date.now())/36e5):0;
- const wk=[1,2,3,4,5,6,7].map(i=>{try{return new Intl.DateTimeFormat(S.lang,{weekday:'short'}).format(new Date(2024,0,i))}catch(e){return['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i-1]}}),d0=new Date(),mon=new Date(d0);mon.setDate(d0.getDate()-((d0.getDay()+6)%7));
+  const wk=[1,2,3,4,5,6,7].map(i=>{try{return new Intl.DateTimeFormat(S.lang,{weekday:'short'}).format(new Date(2024,0,i))}catch(e){return['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i-1]}}),d0=new Date(),mon=new Date(d0);mon.setDate(d0.getDate()-((d0.getDay()+6)%7));
  $('#app').innerHTML=`<div class="row sp"><h1 style="font-size:26px">FoxSpeak</h1><div class="row"><select id="lg" aria-label="${t('ulang')}">${Object.keys(LN).map(k=>`<option value="${k}" ${k===L()?'selected':''}>${k.toUpperCase()} ${LN[k]}</option>`).join('')}</select></div></div>
  <div class="glass hero row" style="margin-top:10px;padding:10px 12px;gap:6px;text-align:left"><div class="tilt" id="tl" style="flex:0 0 46%"><div id="fx" class="hero-fox" role="button" aria-label="Fox"><img id="fimg" alt="" src="${FOXSRC||'fox_hero.png'}" onerror="foxFallback(this)"></div></div><div style="flex:1;min-width:0;text-align:center"><div class="note" id="fq" style="font-size:17px;line-height:1.15;min-height:40px">${t(fres==='ok'?'fqok':fres==='err'?'fqerr':'fq0')}</div><div class="flame" role="img" aria-label="${S.sw||0} ${t('wph')}" style="--fs:${fl}"><svg viewBox="0 0 64 80" class="fl-o" aria-hidden="true"><path d="M32 4C36 18 54 30 54 52C54 68 44 78 32 78C20 78 10 68 10 52C10 40 17 33 21 24C23 31 27 34 30 33C27 24 28 13 32 4Z" fill="#ff7a29"/></svg><svg viewBox="0 0 64 80" class="fl-i" aria-hidden="true"><path d="M32 34C35 42 44 48 44 60C44 70 38 76 32 76C26 76 20 70 20 60C20 53 26 50 28 44C30 47 31 48 33 47C31 43 31 38 32 34Z" fill="#ffd166"/></svg></div><div><b style="font-size:22px">${S.sw||0}</b> <span class="mut">${t('wph')}</span></div><div class="note" style="font-size:19px">${rank(w)}</div><div class="row" style="justify-content:center;gap:8px;margin-top:4px"><svg viewBox="0 0 80 80" width="38"><circle cx="40" cy="40" r="34" fill="none" stroke="#fff2" stroke-width="10"/><circle cx="40" cy="40" r="34" fill="none" stroke="#6ef0c2" stroke-width="10" stroke-linecap="round" stroke-dasharray="${g} 214" transform="rotate(-90 40 40)"/></svg><span style="text-align:left;line-height:1.3;font-size:13px"><span class="mut">${t('tdy')}</span> <b>${S.today}/${GOAL}</b> <span class="mut">${t('wd')}</span><br><span class="mut">${t('pbase')}</span> <b>${PHRASES.length}</b></span></div></div></div>
  <button class="btn big" id="go" style="margin-top:12px">⚡ ${N[L()][3]}</button>
  <div class="glass" style="padding:14px;margin-top:12px"><div class="row sp" style="gap:10px"><div style="flex:1;min-width:0;text-align:left"><div class="mut">✨ ${t('pod')}</div><h3 style="margin:4px 0">${P[pk][0]}</h3><div class="mut">${tr(pk)}</div></div><button class="btn g" id="pd" aria-label="🗣️" style="padding:12px 16px">🗣️</button></div></div>
- ${dl?`<div class="glass" style="padding:14px;margin-top:12px"><b>⏳ ${dl} ${t('uhr')}</b> ${t('u2d')}</div>`:''}
+ ${S.words>0?`<div class="glass" style="padding:14px;margin-top:12px">${t('usaved')}</div>`:''}
  
  <div class="glass row sp" style="padding:12px;margin-top:12px">${wk.map((x,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);const k=d.toISOString().slice(0,10);return`<div style="text-align:center"><div class="mut">${x}</div><div style="font-size:20px">${S.days[k]?'🔥':'○'}</div></div>`}).join('')}</div>
  <div class="row sp" style="margin:12px 0"><span class="chip" style="flex:1">${left===0&&!rw?t('all'):t('rep').replace('{n}',rw)}</span><button class="btn g" id="bell">${t('bell')}</button></div>
@@ -167,12 +166,12 @@ function win(){fres='ok';hist(!hinted);busy=true;clearInterval(tmr);const wc=P[c
  say(P[cur][0]);if(S.today>=GOAL&&S.today-wc<GOAL){confetti();drop(t('ugoal'))}
  else if(run===4)drop("Wow! Oh my God, you're flying!","Wow! Oh my God, you're flying!");
  else if(run===3)drop(t('urec').replace('{n}',Math.max(1,Math.ceil((wph()+1)/200))));
- S.deadline=0;save();hud();setTimeout(nextP,900)}
+ save();hud();setTimeout(nextP,900)}
 function miss(timeout){if(busy)return;fres='err';hist(0);busy=true;clearInterval(tmr);FoxAns.reset();FoxSR.bad(cur);run=0;
  S.tele.push({t:Date.now(),i:cur,type:timeout?'timeout':'wrong'});S.tele=S.tele.slice(-200);save();
  $('#bk').innerHTML=`<div class="mut">${t('rt')}</div><h2>${P[cur][0]}</h2><div class="note">${t('rp2')}</div>`;$('#cd').classList.add('f');say(P[cur][0]);setTimeout(nextP,1800)}
 function closeSprint(done){clearInterval(tmr);FoxAns.reset();$('#sp').classList.remove('on');$('#sh').classList.remove('on');
- if(!done&&sess>0){S.deadline=Date.now()+48*36e5;S.tele.push({t:Date.now(),type:'exit'});save();setTimeout(()=>drop(t('u2dd')),300)}
+ if(!done&&sess>0){S.tele.push({t:Date.now(),type:'exit'});save();setTimeout(()=>drop(t('usaved')),300)}
  save();render()}
 $('#spx').onclick=()=>closeSprint(false);
 $('#vb').onclick=()=>{if(cur<0)return;if(!S.voiceAsked){fxModal(`<div style="font-size:40px">🗣️</div><div class="g2">${[[t('uv1'),'en-US'],[t('uv2'),'en-GB'],[t('uv3'),'en-CA'],[t('uv4'),'en-AU']].map(a=>`<button class="pill vc" data-a="${a[1]}">${a[0]}</button>`).join('')}</div>`);$$('.vc').forEach(b=>b.onclick=()=>{S.voiceAsked=1;S.acc=b.dataset.a;save();$('#md').classList.remove('on');say(P[cur][0])});return}say(P[cur][0])};
@@ -205,7 +204,7 @@ r4:'Альфа-Лис|Альфа-төлке|Alfa-tulki|Рӯбоҳи алфа|А�
 Object.assign(D,{
 ulang:'Язык|Тел|Til|Забон|Тіл|Тил|Dil|Dil',
 uhr:'ч|сәг|soat|соат|сағ|саат|sa|sag',
-u2d:'— у тебя 2 дня, чтобы продолжить, иначе начнём заново!|— дәвам итәр өчен 2 көнең бар, югыйсә яңадан башлыйбыз!|— davom ettirish uchun 2 kuning bor, aks holda boshidan boshlaymiz!|— барои идома додан 2 рӯз вақт дорӣ, вагарна аз нав оғоз мекунем!|— жалғастыруға 2 күнің бар, әйтпесе қайта бастаймыз!|— улантууга 2 күнүң бар, болбосо кайра баштайбыз!|— devam etmek için 2 günün var, yoksa baştan başlarız!|— dowam etdirmek üçin 2 günüň bar, ýogsam täzeden başlarys!',
+usaved:'Прогресс сохранён, продолжай когда удобно|Прогресс сакланды, уңайлы булганда дәвам ит|Jarayon saqlandi, qulay bo‘lganda davom ettir|Пешрафт захира шуд, ҳар вақт мехоҳӣ идома деҳ|Прогресс сақталды, ыңғайлы кезде жалғастыр|Прогресс сакталды, ыңгайлуу убакта улант|İlerleme kaydedildi, uygun olduğunda devam et|Ösüş saklandy, amatly wagtyňda dowam et',
 ucal:'Пора заниматься|Шөгыльләнергә вакыт|Shug‘ullanish vaqti keldi|Вақти машғулият шуд|Дайындалатын уақыт келді|Машыгууга убакыт келди|Çalışma zamanı|Meşgullanmagyň wagty geldi',
 utap:'Нажми — услышишь|Бас — ишетерсең|Bos — eshitasan|Пахш кун — мешунавӣ|Бас — естисің|Бас — угасың|Dokun — duyacaksın|Bas — eşidersiň',
 uq:'Вопросы|Сораулар|Savollar|Саволҳо|Сұрақтар|Суроолор|Sorular|Soraglar',
@@ -228,7 +227,6 @@ ugo:'Поехали|Киттек|Qani ketdik|Рафтем|Кеттік|Кетт�
 udone:'Все фразы выучены! 🎉|Барлык фразалар өйрәнелде! 🎉|Barcha iboralar o‘rganildi! 🎉|Ҳамаи ибораҳо омӯхта шуданд! 🎉|Барлық фразалар үйренілді! 🎉|Бардык фразалар үйрөнүлдү! 🎉|Tüm cümleler öğrenildi! 🎉|Ähli sözlemler öwrenildi! 🎉',
 ugoal:'Цель дня закрыта!|Көн максаты үтәлде!|Kun maqsadi bajarildi!|Ҳадафи рӯз иҷро шуд!|Күн мақсаты орындалды!|Күндүн максаты аткарылды!|Günlük hedef tamamlandı!|Günüň maksady ýerine ýetirildi!',
 urec:'Ещё {n} слов до рекорда темпа?|Темп рекордына кадәр тагын {n} сүзме?|Temp rekordigacha yana {n} ta so‘zmi?|То рекорди суръат боз {n} калима?|Қарқын рекордына дейін тағы {n} сөз бе?|Ылдамдык рекордуна чейин дагы {n} сөзбү?|Tempo rekoruna {n} kelime daha mı?|Temp rekordyna çenli ýene {n} sözmi?',
-u2dd:'У тебя есть 2 дня, чтобы продолжить, иначе начнём заново! А давай закрепим новые слова?|Дәвам итәр өчен 2 көнең бар, югыйсә яңадан башлыйбыз! Әйдә яңа сүзләрне ныгытыйкмы?|Davom ettirish uchun 2 kuning bor, aks holda boshidan boshlaymiz! Qani, yangi so‘zlarni mustahkamlaymizmi?|Барои идома додан 2 рӯз вақт дорӣ, вагарна аз нав оғоз мекунем! Биё калимаҳои навро мустаҳкам кунем?|Жалғастыруға 2 күнің бар, әйтпесе қайта бастаймыз! Ал жаңа сөздерді бекітейік пе?|Улантууга 2 күнүң бар, болбосо кайра баштайбыз! Кел, жаңы сөздөрдү бышыктайлыбы?|Devam etmek için 2 günün var, yoksa baştan başlarız! Hadi yeni kelimeleri pekiştirelim mi?|Dowam etdirmek üçin 2 günüň bar, ýogsam täzeden başlarys! Geliň, täze sözleri berkideliňmi?',
 uscene:'Представь сцену: «{фраза}»|Сәхнәне күз алдына китер: «{фраза}»|Sahnani tasavvur qil: «{фраза}»|Саҳнаро тасаввур кун: «{фраза}»|Көріністі елестет: «{фраза}»|Көрүнүштү элестет: «{фраза}»|Sahneyi hayal et: «{фраза}»|Sahnany göz öňüne getir: «{фраза}»',
 usay:'Скажи по-английски:|Инглизчә әйт:|Inglizcha ayt:|Бо забони англисӣ бигӯ:|Ағылшынша айт:|Англисче айт:|İngilizce söyle:|Iňlisçe aýt:',
 uhear:'💡 Нажми, чтобы услышать|💡 Ишетү өчен бас|💡 Eshitish uchun bos|💡 Барои шунидан пахш кун|💡 Есту үшін бас|💡 Угуу үчүн бас|💡 Duymak için dokun|💡 Eşitmek üçin bas',
@@ -260,7 +258,7 @@ $('#vm').onclick=e=>{if(e.target.id==='vm')$('#vm').classList.remove('on')};
 /* ---------- старт ---------- */
 (async()=>{let pvr=0;FoxGames.init();await DB.open();const s=await DB.get('S');if(s)Object.assign(S,s);else{const n=(navigator.language||'ru').slice(0,2);S.lang=LN[n]?n:'ru'}if(S.pv!==2){if(s){S.learned={};S.cyc={};S.sr={};S.tele=[];pvr=1}S.pv=2}FoxSR.init();
  vinit();if(S.day!==today()){S.day=today();S.today=0}
- if(S.deadline&&S.deadline<Date.now()){S.learned={};S.cyc={};S.deadline=0}
+ delete S.deadline;
  save();render();
   if(S.lofi)document.body.addEventListener('click',function f(){lofi(true);document.body.removeEventListener('click',f)});
  setTimeout(()=>{drop(t('uhi'));if(pvr)setTimeout(()=>drop(t('uupd')),4600)},600)})();
