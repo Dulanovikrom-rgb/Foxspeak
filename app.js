@@ -43,7 +43,6 @@ function confetti(){for(let i=0;i<28;i++){const e=document.createElement('span')
 function say(t,l){if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang=l||S.acc;u.rate=S.rate;u.pitch=S.pitch;u.volume=S.vol;const fx=$("#fx");if(fx){fx.classList.add("talk");u.onend=u.onerror=()=>fx.classList.remove("talk")}speechSynthesis.cancel();speechSynthesis.speak(u)}
 let ac,lo;const AC=()=>ac=ac||new(window.AudioContext||window.webkitAudioContext)();
 function lofi(on){clearInterval(lo);lo=0;if(!on)return;AC();const ch=[[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7],[164.8,196,246.9]];let i=0;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=900;const g=ac.createGain();g.gain.value=.05*S.vol;f.connect(g);g.connect(ac.destination);const bar=()=>{ch[i++%4].forEach(fr=>{const o=ac.createOscillator(),e=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.value=fr;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(.5,t+.4);e.gain.linearRampToValueAtTime(0,t+3.4);o.connect(e);e.connect(f);o.start();o.stop(t+3.5)})};bar();lo=setInterval(bar,3500)}
-function purr(){AC();ac.resume&&ac.resume();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.setValueAtTime(900,t);o.frequency.exponentialRampToValueAtTime(300,t+.07);g.gain.setValueAtTime(.12*S.vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.1)}
 /* ---------- лиса ---------- */
 const fox=()=>`<svg class="fox" viewBox="0 0 120 110" aria-hidden="true"><path d="M8 8 L46 30 L74 30 L112 8 L108 62 Q60 114 12 62Z" fill="#ff7a29"/><path d="M8 8 L36 28 L14 44Z M112 8 L84 28 L106 44Z" fill="#6b2a0c"/><path d="M12 62 Q60 114 108 62 Q84 76 60 72 Q36 76 12 62Z" fill="#fff4e6"/><g class="eye"><ellipse cx="42" cy="52" rx="6" ry="8" fill="#2a1200"/><ellipse cx="78" cy="52" rx="6" ry="8" fill="#2a1200"/></g><circle cx="60" cy="80" r="6" fill="#2a1200"/></svg>`;
 function drop(t,sy){toast(t,3800);if(sy)say(sy)}
@@ -75,7 +74,7 @@ function home(){
  $('#go').onclick=openSprint;$$('.lv').forEach(b=>b.onclick=()=>lvList(b.dataset.l));$$('.tr').forEach(b=>b.onclick=()=>FoxGames.open(+b.dataset.i));
  $('#bell').onclick=reminder;
  $('#pd').onclick=()=>{AC();ac.resume&&ac.resume();say(P[pk][0])};
- $('#fx').onclick=()=>{purr();foxHop();const i=Math.random()*P.length|0;$('#fq').textContent=P[i][0]+' — '+tr(i);say(P[i][0])};
+ $('#fx').onclick=()=>{foxHop();const i=Math.random()*P.length|0;$('#fq').textContent=P[i][0]+' — '+tr(i);say(P[i][0])};
 }
 /* список фраз уровня CEFR (только просмотр; тап по строке — озвучка) */
 function lvList(x){const ix=PHRASES.map((p,i)=>p.lvl===x?i:-1).filter(i=>i>=0);
