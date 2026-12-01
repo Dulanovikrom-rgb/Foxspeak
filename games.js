@@ -33,10 +33,11 @@ const FoxSR=(()=>{
   /* старые сохранения: «выученные» по прежнему правилу не доказаны — вернутся на проверку через 10 мин */
   init(){S.sr=S.sr||{};ks(S.learned).forEach(k=>{if(!S.sr[k])S.sr[k]={s:1,d:now()+GAP[1]}})},
   /* порядок: немедленные повторы (до 2) → срок вышел (самые просроченные первыми) → новые. Прошлую фразу не даём никогда; нечего дать — null */
-  pick(last){const n=now(),cy=ks(S.cyc).filter(i=>i!==last);
+  pick(last,dueOnly){const n=now(),cy=ks(S.cyc).filter(i=>i!==last);
    if(cy.length)return{i:cy[Math.random()*cy.length|0],k:'rep'};
    const du=ks(S.sr).filter(i=>i!==last&&!(i in S.cyc)&&S.sr[i].d<=n).sort((a,b)=>S.sr[a].d-S.sr[b].d);
    if(du.length)return{i:du[0],k:'due'};
+   if(dueOnly)return null; /* режим «только просроченные»: новых фраз не даём */
    const nw=P.map((_,i)=>i).filter(i=>i!==last&&!(i in S.sr)&&!S.learned[i]);
    return nw.length?{i:nw[Math.random()*nw.length|0],k:'new'}:null},
   /* верный ответ: k = 'new' | 'rep' | 'due'; h = была подсказка */

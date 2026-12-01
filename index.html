@@ -76,6 +76,21 @@ details summary{cursor:pointer;list-style:none}details summary::-webkit-details-
 @media(max-height:640px){#sp.ov{padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:calc(8px + env(safe-area-inset-bottom))}.scene{margin:6px 0}.card{min-height:236px}.face{padding:10px 14px;gap:8px}.em{font-size:38px}#fr h1{font-size:23px!important}.ins{font-size:13px}.abtn{min-height:52px;padding:12px}#sp .btn.g{padding:9px 14px}#sp .pill{padding:9px 14px}.seg{margin-top:4px}}
 button:focus-visible,select:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
 .flame{position:relative;width:56px;height:70px;margin:2px auto 0}.flame::before{content:'';position:absolute;inset:-8px;border-radius:50%;background:radial-gradient(circle at 50% 72%,rgba(255,122,41,.35),transparent 65%)}.flame svg{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:50% 100%;transform:scale(var(--fs,.38));animation:flk 1.1s ease-in-out infinite alternate;will-change:transform}.flame .fl-i{animation-duration:.8s;animation-direction:alternate-reverse}@keyframes flk{from{transform:scale(var(--fs,.38)) translateY(0)}to{transform:scale(calc(var(--fs,.38)*1.07)) translateY(-1px)}}@media(prefers-reduced-motion:reduce){.flame svg{animation:none}}
+
+.stage{position:fixed;left:0;right:0;top:env(safe-area-inset-top);bottom:var(--navh,64px);overflow:hidden;z-index:1}
+.fox-full{position:absolute;right:-4px;bottom:0;height:85%;z-index:1;cursor:pointer}
+.fox-full img{height:100%;width:auto;display:block;transform-origin:50% 100%;animation:fbreath 4s ease-in-out infinite;pointer-events:none}
+@keyframes fbreath{0%,100%{transform:scale(1)}50%{transform:scale(1.015)}}
+.fox-full.talk{animation:glow .9s ease-in-out infinite}
+.fox-full.hop{animation:hop .55s cubic-bezier(.34,1.56,.64,1),glow .9s ease-in-out 2}
+.stg-top{position:absolute;left:16px;right:16px;top:12px;z-index:3;gap:6px}.stg-top h1{font-size:24px!important;white-space:nowrap}.stg-top .row{gap:6px;min-width:0}.stg-top select{font-size:14px;padding:9px 6px;max-width:132px}.stg-top .btn{white-space:nowrap;padding:9px 11px!important;font-size:14px!important;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.stg-q{position:absolute;left:16px;top:64px;max-width:46%;max-height:38%;overflow:auto;z-index:2;font-size:18px;line-height:1.15;text-shadow:0 2px 10px #000b}
+.stg-act{position:absolute;left:12px;right:12px;bottom:10px;z-index:3;display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:8px;padding:8px;border-radius:22px}
+.stg-act .btn{padding:12px 4px;font-size:13px;min-height:48px;line-height:1.15;box-shadow:0 4px 0 #b04a0b}
+.stg-act .btn.g{box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.hmenu{position:fixed;left:0;right:0;top:env(safe-area-inset-top);bottom:var(--navh,64px);z-index:3;overflow-y:auto;padding:12px 16px 24px;background:rgba(29,18,48,.97);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);transform:translateY(105%);visibility:hidden;transition:transform .35s cubic-bezier(.34,1.2,.64,1),visibility 0s .35s}
+.hmenu.on{transform:none;visibility:visible;transition:transform .35s cubic-bezier(.34,1.2,.64,1)}
+.sgt-s{display:inline-block;background:0;border:0;color:var(--mint);font:600 13px 'Plus Jakarta Sans',system-ui,sans-serif;padding:8px 0 4px;min-height:32px;text-decoration:underline;text-align:left}
 </style></head><body>
 <div id="flag" aria-hidden="true"></div>
 <div id="app"></div>
