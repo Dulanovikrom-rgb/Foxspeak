@@ -38,15 +38,31 @@ function state(){
  if(dueWords()>0)return 'a';
  if(S.days&&S.days[today()])return 'b';
  return 'c'}
+function lineFor(x){var ks=keysOf(x);if(!ks.length)return '';var k=rnd(ks);lastKey=k;return t(k).split('{n}').join(dueWords())}
+var unlocked=!!(navigator.userActivation&&navigator.userActivation.hasBeenActive),pend=null,lastAuto=0,nagN=0,lastTouch=Date.now();
+function onHome(){return !!$('#fx')}
+function showSay(txt,force){
+ var q=$('#fq');if(q)q.textContent=txt;
+ if(unlocked||force){pend=null;try{say(txt,LANGV[S.lang]||'ru-RU')}catch(e){}}else pend=txt}
 function fxTap(){
  foxHop();
- var s=state(),ks=keysOf(s),n=dueWords(),txt;
- if(ks.length){var k=rnd(ks);lastKey=k;txt=t(k).split('{n}').join(n)}else txt=t('fq0');
- var q=$('#fq');if(q)q.textContent=txt;
- say(txt,LANGV[S.lang]||'ru-RU')}
+ showSay(lineFor(state())||t('fq0'),true)}
+/* лис сам заговаривает при показе главной: сколько слов осталось повторить */
+function autoHome(){
+ if(!onHome())return;
+ var now=Date.now();
+ if(!st.e&&now-lastAuto<40000)return;
+ var s=state(),txt=lineFor(s)||t('fq0');
+ if(s==='e'&&dueWords()>0){var a=lineFor('a');if(a)txt+=' '+a}
+ lastAuto=now;showSay(txt)}
+/* если человек молчит и слова ждут, лис напоминает сам (до 3 раз) */
+setInterval(function(){
+ if(!unlocked||document.hidden||!onHome()||nagN>=3||dueWords()<=0)return;
+ var now=Date.now();if(now-lastTouch<60000||now-lastAuto<60000)return;
+ nagN++;lastAuto=now;showSay(lineFor('a'))},20000);
 function sessInit(){
  if(st.init)return;st.init=true;
- var now=Date.now(),l=S.fxLast;st.away=!!l&&now-l>3*864e5;S.fxLast=now;save()}
+ var now=Date.now(),l=S.fxLast;st.away=!!l&&now-l>3*864e5;S.fxLast=now;if(!S.fxMus){S.fxMus=1;S.lofi=true}save();syncBtn()}
 function fxHome(){
  var fx=$('#fx');if(fx)fx.onclick=fxTap;
  if(dueWords()>0){
@@ -54,7 +70,7 @@ function fxHome(){
   var r=$('#rpt');
   if(r){r.classList.remove('fxp');void r.offsetWidth;r.classList.add('fxp');
    var f=function(){r.classList.remove('fxp');r.removeEventListener('animationend',f)};r.addEventListener('animationend',f)}}}
-var _home=home;home=function(){_home.apply(this,arguments);sessInit();fxHome()};
+var _home=home;home=function(){_home.apply(this,arguments);sessInit();fxHome();autoHome()};
 var _cs=closeSprint;closeSprint=function(done){var ok=sess>0&&fres==='ok';var r=_cs.apply(this,arguments);if(ok)st.e=true;return r};
 
 /* ---------- флаги на фоне: убраны ---------- */
@@ -62,7 +78,7 @@ setFlag=function(){document.documentElement.lang=S.lang};
 
 /* ---------- Lo-Fi из mp3 ---------- */
 var au=null,btn=null;
-function trackSrc(){return 'music/lofi_'+(S.lofiTrack||1)+'.mp3'}
+function trackSrc(){return 'lofi_'+(S.lofiTrack||1)+'.mp3'}
 function play(){
  if(!au){au=new Audio();au.loop=true;au.preload='auto'}
  var s=trackSrc();if(au.getAttribute('data-s')!==s){au.src=s;au.setAttribute('data-s',s)}
@@ -90,7 +106,13 @@ btn=document.createElement('button');btn.id='fxsnd';btn.type='button';btn.setAtt
 btn.onclick=function(){S.lofi=!S.lofi;lofi(S.lofi);save();if(view==='prof')prof()};
 document.body.appendChild(btn);syncBtn();
 /* браузер разрешает звук только после касания: первое касание запускает музыку, если она включена */
-addEventListener('pointerdown',function(){if(S.lofi&&(!au||au.paused))play();syncBtn()},{passive:true});
+function gest(e){
+ lastTouch=Date.now();
+ if(!unlocked){unlocked=true;
+  if(pend&&onHome()&&!(e&&e.target&&e.target.closest&&e.target.closest('#fx'))){var q=pend;pend=null;try{say(q,LANGV[S.lang]||'ru-RU')}catch(x){}}
+  pend=null}
+ if(S.lofi&&(!au||au.paused))play();syncBtn()}
+['touchend','click'].forEach(function(n){addEventListener(n,gest,{passive:true,capture:true})});
 document.addEventListener('visibilitychange',function(){if(document.hidden)stop();else if(S.lofi)play()});
 
 /* если app.js уже успел отрисоваться раньше, чем загрузился этот файл: перерисовать с нашими правками */
