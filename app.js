@@ -82,11 +82,11 @@ function home(){
  $('#pd').onclick=()=>{AC();ac.resume&&ac.resume();foxHop();$('#fq').textContent=P[pk][0]+' — '+tr(pk);say(P[pk][0])};
  $('#fx').onclick=()=>{foxHop();const i=Math.random()*P.length|0;$('#fq').textContent=P[i][0]+' — '+tr(i);say(P[i][0])};
 }
-/* «Предложить свой перевод»: ссылка наружу (Google Form), своего сервера и почты нет. Пока SUGGEST.form пуст — кнопки нет нигде. Заполнить: form = ссылка вида https://docs.google.com/forms/d/e/…/viewform, entry = номера полей {id:'entry.N',lang:'entry.N',en:'entry.N',cur:'entry.N'} (пустое поле не подставляется) */
-const SUGGEST={form:'',entry:{id:'',lang:'',en:'',cur:''}};
+/* «Предложить свой перевод»: ссылка наружу (Google Form), своего сервера и почты нет. Если SUGGEST.form пуст — кнопок нет нигде. Заполнить: form = ссылка вида https://docs.google.com/forms/d/e/…/viewform, entry = номера полей {id:'entry.N',lang:'entry.N',en:'entry.N',cur:'entry.N'} (пустое поле не подставляется) */
+const SUGGEST={form:'https://docs.google.com/forms/d/e/1FAIpQLScJz3Vaj9oF4bVEVk8V6kWBa33b3chLFjCPrFuzCsgphCSnhA/viewform',entry:{id:'entry.559079827',lang:'entry.805235011',en:'entry.1865426698',cur:'entry.131562226',own:'entry.921468941'}};
 const sgtOn=()=>!!SUGGEST.form;
 const sgtBtn=(k,i,cls,st)=>sgtOn()?'<button class="'+cls+'" data-k="'+k+'" data-i="'+String(i).replace(/"/g,'&quot;')+'" type="button"'+(st?' style="'+st+'"':'')+'>✎ '+t('sgt')+'</button>':'';
-function suggestUrl(d){if(!SUGGEST.form)return '';const q=['usp=pp_url'];Object.keys(SUGGEST.entry).forEach(k=>{if(SUGGEST.entry[k])q.push(SUGGEST.entry[k]+'='+encodeURIComponent(d[k]))});return SUGGEST.form+(SUGGEST.form.indexOf('?')<0?'?':'&')+q.join('&')}
+function suggestUrl(d){if(!SUGGEST.form)return '';const q=['usp=pp_url'];Object.keys(SUGGEST.entry).forEach(k=>{if(SUGGEST.entry[k]&&d[k]!=null)q.push(SUGGEST.entry[k]+'='+encodeURIComponent(d[k]))});return SUGGEST.form+(SUGGEST.form.indexOf('?')<0?'?':'&')+q.join('&')}
 function suggest(k,x){let d;
  if(k==='p'){const i=+x;if(!PHRASES[i])return;d={id:'phrase '+PHRASES[i].id,lang:S.lang.toUpperCase(),en:P[i][0],cur:tr(i)}}
  else{const e=(S.vocab||[]).find(v=>v.en===x);if(!e)return;d={id:'word '+e.en,lang:S.lang.toUpperCase(),en:e.en,cur:nat(e)}}
